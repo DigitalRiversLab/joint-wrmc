@@ -1,0 +1,27 @@
+Bootstrap: docker
+From: python:3.11-slim
+
+%files
+    pyproject.toml /build/pyproject.toml
+    README.md /build/README.md
+    joint_wrmc /build/joint_wrmc
+    run_joint_wrmc.py /app/run_joint_wrmc.py
+
+%post
+    set -eu
+    python3 -m pip install --no-cache-dir /build
+    rm -rf /build
+    mkdir -p /mnt/data/input /mnt/data/output
+    touch /app/config.yml
+
+%environment
+    export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+    export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+
+%test
+    cd /app
+    python3 /app/run_joint_wrmc.py --version
+    python3 -c 'from joint_wrmc import JointWRMCModuleConfig as C; assert C.strict().node_method == "wrmc"'
+
+%runscript
+    exec python3 /app/run_joint_wrmc.py "$@"

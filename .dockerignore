@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!README.md
+!run_joint_wrmc.py
+!joint_wrmc/
+!joint_wrmc/*.py
+!joint_wrmc/strict.yml
+!joint_wrmc/gap_models.json
+joint_wrmc/__pycache__/

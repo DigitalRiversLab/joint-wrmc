@@ -1,0 +1,29 @@
+name: Create a release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        description: Version to release
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: ${{ github.event.inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the version matches the package
+        run: grep -Fx "__version__ = \"$APP_VERSION\"" joint_wrmc/__init__.py
+
+      - name: Create GH release
+        uses: ncipollo/release-action@v1
+        with:
+          generateReleaseNotes: true
+          name: ${{ env.APP_VERSION }}
+          tag: ${{ env.APP_VERSION }}
