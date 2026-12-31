@@ -43,7 +43,7 @@ module_templates:
 ```
 
 To use a local copy instead of GitHub, replace the `repo_branches` line with
-`local_repo_dirs: {joint_wrmc: "/path/to/joint_wrmc"}`. Either way the runner builds the image from
+`local_repo_dirs: {joint_wrmc: "/path/to/joint-wrmc"}`. Either way the runner builds the image from
 `Singularity.local.def`; no published image is needed.
 
 On a run with 280 basins of up to 377 reaches, a task took 9 seconds at the median and 106 seconds at most, and used
