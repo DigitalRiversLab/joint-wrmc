@@ -32,7 +32,7 @@ modules_to_run:
   # ... the rest as usual
 
 repo_branches:
-  joint_wrmc: "OWNER:main"  # the GitHub account that hosts this repository
+  joint_wrmc: "DigitalRiversLab:main"
 
 module_templates:
   joint_wrmc:
@@ -153,9 +153,6 @@ python -m pytest -q
 
 One test uses a real basin and is skipped unless `CONFLUENCE_TEST_MNT` points to the `<run_name>_mnt` directory of a
 Confluence run. It works on a copy.
-
-`confluence_patches/joint_wrmc.sh.j2` is a copy of the runner's template for this module. It is here so that the tests
-can check the command line it produces.
 
 GitHub runs the tests and a container check on every pull request and on every push to `main`. To publish a version, set
 `__version__` in `joint_wrmc/__init__.py`, then start these two workflows by hand from the Actions tab with that

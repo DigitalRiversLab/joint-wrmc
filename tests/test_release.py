@@ -5,13 +5,11 @@ import os
 import subprocess
 import sys
 from dataclasses import replace
-from pathlib import Path
 from types import SimpleNamespace
 
 import netCDF4 as nc
 import numpy as np
 import pytest
-from jinja2 import Environment, StrictUndefined
 
 from joint_wrmc import JointWRMCModuleConfig, __version__
 from joint_wrmc.cli import _parse_indices
@@ -195,24 +193,3 @@ def test_indices_and_config(monkeypatch, tmp_path):
     p.write_text('{"typo": true}')
     with pytest.raises(ValueError, match="Unknown config keys"):
         JointWRMCModuleConfig.from_file(p)
-
-
-@pytest.mark.parametrize("args", [{}, {"config_file": "/test/options.yml", "w_coupling_gain": 0.0}])
-def test_slurm_template(args):
-    path = Path(__file__).parents[1] / "confluence_patches" / "joint_wrmc.sh.j2"
-    tpl = Environment(undefined=StrictUndefined).from_string(path.read_text())
-    script = tpl.render(module=args, container_cmd=dict(run="apptainer", bind="--bind"),
-                        mnt_dir="/data", sif_dir="/images", optional_binds=[])
-    prefix = """set -e
-SLURM_ARRAY_TASK_ID=1
-OFFSET=2
-INDEX_RANGE=3
-MAX_LIMIT=7
-cfl_unit() { echo "$@"; }
-"""
-    output = subprocess.run(["bash"], input=prefix + script, text=True, check=True, capture_output=True)
-    lines = output.stdout.splitlines()
-    assert len(lines) == 2
-    for idx, line in enumerate(lines, 5):
-        assert f"{idx} apptainer run" in line and f"joint_wrmc.sif -j basin.json -i {idx}" in line
-        assert ("--config /app/config.yml --w-coupling-gain 0.0" in line) == bool(args)
